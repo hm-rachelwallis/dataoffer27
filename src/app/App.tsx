@@ -40,7 +40,7 @@ export function App() {
         </Route>
 
         {/* Reporting: reporting.housemark.co.uk. The period (quarterly or annual) is part of the URL */}
-        <Route path="/reporting" element={<Navigate to="/reporting/annual/summary" replace />} />
+        <Route path="/reporting" element={<Navigate to="/reporting/quarterly/summary" replace />} />
         <Route path="/reporting/:period" element={<ReportingShell />}>
           <Route index element={<Navigate to="summary" replace />} />
           <Route path="summary" element={<SummaryPage />} />

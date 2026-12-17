@@ -6,7 +6,7 @@ export const isPeriod = (value: string | undefined): value is Period => value ==
 /** The reporting period comes from the URL: `/reporting/quarterly/...` or `/reporting/annual/...`. */
 export function useReporting() {
   const params = useParams()
-  const period: Period = isPeriod(params.period) ? params.period : 'annual'
+  const period: Period = isPeriod(params.period) ? params.period : 'quarterly'
   return { period, data: reportingData[period], base: `/reporting/${period}` }
 }
 

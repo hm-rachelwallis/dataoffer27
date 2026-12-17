@@ -195,7 +195,7 @@ day (`src/fixtures/kpis.ts`).
 
 | Live | Prototype |
 |---|---|
-| Annual data only | **Quarterly / Annual filter** under each page title, first in the row with date range and peer group. It keeps the page. The frequency is in the URL (`/reporting/quarterly/...`, `/reporting/annual/...`). On VFM quadrant, Quarterly is greyed out |
+| Annual data only | **Quarterly / Annual filter** under each page title, first in the row with date range and peer group. Reporting opens on Quarterly (Rachel, 17 December 2026). It keeps the page. The frequency is in the URL (`/reporting/quarterly/...`, `/reporting/annual/...`). On VFM quadrant, Quarterly is greyed out |
 | Top bar with Dashboard and Reports menus that open full-width panels, plus a left sidebar holding Date range, Peer selection and Logout | **One vertical nav in the style of the Housemark Hub** (Rachel, 17 December 2026): logo and collapse button, one flat list of the live site's six pages (Summary, VFM quadrant, Bespoke, Report, Analyse, Datasets), then one account block (the person and organisation; clicking it opens My account, and a swap button beside it changes organisation) and Sign out. It collapses to a 56px icon rail and remembers that. The current page is marked. VFM quadrant always opens Annual |
 | Date range and Peer selection in the sidebar, and again as three links under each title | One place: the links under the title, showing the values in use |
 | Organisation picker and My account open from the top bar | Same panels and styles, opened from the nav, over the page column |

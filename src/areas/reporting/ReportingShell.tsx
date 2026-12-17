@@ -53,7 +53,7 @@ export function ReportingShell() {
     setMenu(null)
     setPanel(null)
   }
-  if (!isPeriod(params.period)) return <Navigate to="/reporting/annual/summary" replace />
+  if (!isPeriod(params.period)) return <Navigate to="/reporting/quarterly/summary" replace />
   if (!ready) return null
 
   const toggle = (next: Menu) => {
