@@ -50,6 +50,14 @@ Design work starts from the exact match and changes it on purpose. Each change h
   else can stay as is for now"). Its values are written out in `proposed.css`; nothing is imported
   from `next-gen`. It adds `lucide-react` and `@fontsource/dm-sans`. Rachel added the page
   header the same day. Do not extend the Hub style further without her asking.
+- Reporting's page content is restyled to the Hub's look, CSS only (Rachel, 17 December 2026: "a
+  more generalised UI upgrade, using only css changes for the main pages", then "ensure the other
+  parts of the page match the styling in next gen"). It is one block at the end of `proposed.css`,
+  headed "Page restyle", and changes no markup: delete the block and the pages go back to the live
+  look. Each rule names the next-gen component it follows (`.hm-button`, chip `.hm-dropdown`,
+  `.hm-segmented`, `.hm-tab`, `.hm-card`, `.hm-kpitile`, `.hm-pill`, `.hm-table`, `.hm-control`)
+  and writes its values out. The filter chips use the nav's unselected colour, #eef7ff, at her
+  request. Keep further restyling CSS-only unless she asks otherwise.
 - Every area: the logo links back to `/portal` (Rachel, 17 December 2026).
 
 ## The 2027 indicator catalogue
@@ -62,8 +70,11 @@ file are guesses for drawing made-up values, not definitions. Reporting's quarte
 its annual report are built from this catalogue. Monthly indicators belong to Pulse: Reporting
 shows them only as a column on the Indicators view in Datasets (Rachel, 17 December 2026).
 
-Reporting's charts are SVG drawn to the live Highcharts measurements (`src/areas/reporting/charts.tsx`).
-Highcharts needs a commercial licence, so it is not a dependency.
+Reporting's charts use Highcharts through `highcharts-react-official` (Rachel, 17 December 2026;
+`src/areas/reporting/charts.tsx`). The chart types are chosen to suit each comparison and differ
+from the live site's on purpose; `docs/inventory.md` lists them. Highcharts needs a commercial
+licence for commercial use: confirm Housemark's licence covers this prototype before it is shared
+outside the team.
 
 `docs/inventory.md` lists every live route and screen, and what has not been seen yet.
 
