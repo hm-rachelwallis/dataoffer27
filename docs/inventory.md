@@ -171,8 +171,9 @@ nothing.
 
 Known differences in Reporting:
 
-- **Charts are drawn as SVG, not with Highcharts**, which needs a commercial licence. They follow
-  the live sizes, colours and fonts, but have no tooltips, animation or export.
+- **Charts use Highcharts, as live does, but with different chart types and styling** (see
+  "Proposed changes"). Export is not set up. Highcharts needs a commercial licence for commercial
+  use.
 - Download, Reorder, Layout, Add chart, Load and Save, the tile edit icons, column sorting, and
   Apply in both panels do nothing. The organisation picker changes the name shown and nothing else.
 - The stock slider is a fixed drawing; the live one is a third-party control whose styles are not in
@@ -205,7 +206,19 @@ day (`src/fixtures/kpis.ts`).
 | Full report has no way to move between its sections | Sticky section list that scrolls to a section and marks the one in view |
 | Logo links to the Reporting home page | Logo goes back to the portal |
 | Report section list would show each long theme name in full | Themes grouped under a small *TSM* or *Extra Insight* label, so the list wraps between groups. *Expand all / Collapse all* at the end of the list. Clicking anywhere on a section heading opens or closes it |
+| Highcharts with its default styling. Small tiles: columns with three floating bars for the quartiles | **Highcharts 13, restyled.** Small tiles: the organisation as a line over time, on a shaded band for the middle half of peers, with a dashed peer median |
+| Report: 42 columns from zero with rotated peer names, the organisation in yellow | Report: every peer as a dot in rank order, the organisation picked out and labelled, a band for the middle half of peers and the median marked. The axis starts near the data, so indicators between 96% and 100% no longer look identical. Peer names are in the tooltip |
+| Report, split measures: stacked columns, landlord beside peer group | Same type, restyled, with each column labelled Landlord or Peer group |
+| Analyse: overlapping squares along one axis with three vertical lines | Analyse: a box plot of the peer group above a row of dots, one per peer, with the organisation marked |
 | Every chart's value axis is titled "Values" | The axis names the unit (Per cent, Days, Per 1,000 and so on) on charts built from the catalogue |
+| Roboto throughout; square white tiles with a grey hairline on a grey page | **Page restyle, CSS only, to the Housemark Hub's look** (the "Page restyle" block in `proposed.css`; no markup changes; values written out from next-gen). DM Sans; the Hub's pale blue page (#eef7ff); tiles and chart tiles are the Hub's cards: white, 1px #b7b9be, 8px corners |
+| Summary tiles: a coloured bar across the top and a bare 1 to 4 in a coloured corner block | The Hub's KPI tile: a 4px quartile bar in its four colours, and the quartile as a tinted pill in the corner reading "Quartile 2". Values are 40px bold in the Hub's ink |
+| Date range, peer group and peers are plain blue text links | The Hub's chip filter: 40px high, 16px corners, 2px #669df1 border, 12px semibold text, filled with the nav's unselected colour (#eef7ff) |
+| Quarterly / Annual (new in this prototype) | The Hub's segmented control: a grey pill track with the current choice in blue |
+| Buttons: 3px corners; Reorder and Layout in dark teal | The Hub's buttons: 40px high, 2px corners, 2px border, DM Sans 14px medium, focus ring. Download is primary (filled blue); Reorder, Layout and Add chart are secondary (blue outline on white) |
+| Tables: bordered grid, bold rows | The Hub's table: a black header row with white 11px uppercase labels, one line under each row, no column lines, grey row hover, in a white card. The Hub's 60px row height is left out because the Indicators view has 116 rows |
+| Search: square input | The Hub's control: 40px high, 8px corners, 1px #5a5878 border |
+| Datasets views: blue links with a 3px underline | The Hub's tabs: ink text, 2px blue underline on the current one, a small raised count |
 | Tables sit in a fixed 700px box with its own scrollbar | The Indicators table scrolls with the page under a header row that stays in view; values are right-aligned |
 
 What the catalogue holds: 17 indicators monthly, 86 quarterly (year to date), 115 annual. One is

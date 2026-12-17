@@ -533,7 +533,6 @@ app-root div.dashboard-header .dx-head div.top-row div.action-buttons {
   gap: 15px;
   height: auto;
   padding-top: 4px;
-  font-family: Roboto, sans-serif;
 }
 app-root div.dashboard-header .dx-head div.action-buttons button {
   margin-right: 0;
@@ -560,4 +559,479 @@ app-root div.dashboard-header .header.dx-filters div.header-buttons {
 }
 .dx-filters .dx-tabs {
   margin-top: -6px;
+}
+
+/* Highcharts draws its own SVG; keep the live sheet's global `svg` sizing and margin off it. */
+app-root .dx-chart svg.highcharts-root {
+  width: auto;
+  height: auto;
+  margin-top: 0;
+}
+
+/*
+ * ---------------------------------------------------------------------------------------------
+ * Page restyle (Rachel, 17 December 2026): "a more generalised UI upgrade, using only css changes
+ * for the main pages", then "ensure the other parts of the page match the styling in next gen".
+ * Nothing in the markup changes for this block; delete it and the pages go back to the live look.
+ * Every value is the Housemark Hub's, written out from next-gen's component sheets and
+ * tokens/tokens.css (the component each rule follows is named beside it). Nothing is imported.
+ * Rules start at app-root to outrank the live sheet, which loads after this file.
+ * ---------------------------------------------------------------------------------------------
+ */
+
+/* Type: body-sm and the text colours */
+app-root #app-content,
+app-root #app-content button,
+app-root #app-content input,
+app-root #app-content table {
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+app-root #app-content {
+  color: #291a5f;
+}
+app-root #app-content .dx-chart text,
+app-root #app-content .dx-chart .highcharts-title,
+app-root #app-content .dx-chart .highcharts-data-label span {
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+}
+
+/* Page surface: AppShell's `surface-page` */
+app-root #app-content .dashboard,
+app-root #app-content div.report-body div.report-section {
+  background-color: #eef7ff;
+}
+app-root #app-content div.report-body div.report-section {
+  border-top: 1px solid #d9dce8;
+  border-bottom: 0;
+}
+app-root #app-content .dashboard-body {
+  padding-top: 32px;
+}
+app-root #app-content div.report-body .dashboard-body {
+  padding-top: 0;
+}
+app-root #app-content div.analysis-body {
+  padding: 32px 0;
+}
+
+/*
+ * Buttons: `.hm-button` (app/app.css). 40px high, 16px side padding, 2px corners, 2px border,
+ * DM Sans 14px/500, 150ms colour change. Download is the Hub's primary; Reorder, Layout and Add
+ * chart are its secondary (outline).
+ */
+app-root #app-content div.action-buttons button,
+app-root #app-content button.add-chart {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+  background: #0664ff;
+  border: 2px solid #0664ff;
+  border-radius: 2px !important;
+  transition:
+    background 150ms ease-out,
+    color 150ms ease-out;
+}
+app-root #app-content div.action-buttons button:hover {
+  background: #0553d6;
+}
+app-root #app-content div.action-buttons button:not(:last-of-type),
+app-root #app-content button.add-chart {
+  color: #0664ff;
+  background: #fff;
+  border-color: #0664ff;
+}
+app-root #app-content div.action-buttons button:not(:last-of-type):hover,
+app-root #app-content button.add-chart:hover {
+  background: #f4f5f9;
+}
+app-root #app-content div.manage-dropdown div.icon {
+  width: 40px;
+  height: 40px;
+  border: 2px solid transparent;
+  border-radius: 2px;
+}
+app-root #app-content div.manage-dropdown div.icon:hover {
+  background: #f4f5f9;
+}
+app-root #app-content button:focus-visible,
+app-root #app-content a:focus-visible,
+app-root #app-content input:focus-visible {
+  outline: 2px solid #0664ff;
+  outline-offset: 4px;
+}
+
+/*
+ * Filters: the Hub's chip filter (`.hm-dropdown[data-variant='chip']`, Dropdown.css): 40px high,
+ * 16px corners, 2px #669df1 border, 12px text. The fill is the nav's unselected item colour
+ * (#eef7ff) at Rachel's request, where the Hub's chip is #f4f7fb.
+ */
+app-root #app-content .header .header-buttons {
+  gap: 8px;
+  align-items: center;
+}
+app-root #app-content .header .header-buttons button {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #291a5f;
+  white-space: nowrap;
+  background: #eef7ff;
+  border: 2px solid #669df1;
+  border-radius: 16px !important;
+  transition: background 150ms ease-out;
+}
+app-root #app-content .header .header-buttons button:hover {
+  background: #eef7ff;
+  border-color: #0664ff;
+}
+app-root #app-content .header .header-buttons button:active {
+  background: #d0e0f6;
+  border-color: #0664ff;
+}
+app-root #app-content .header .header-buttons button i {
+  margin: 0 4px 0 0;
+  color: #291a5f;
+}
+
+/* Quarterly / Annual: `.hm-segmented` (Segmented.css) */
+app-root #app-content .header .header-buttons .dx-period {
+  gap: 4px;
+  align-items: center;
+  height: auto;
+  margin-right: 4px;
+  padding: 4px;
+  overflow: visible;
+  font-size: 12px;
+  font-weight: 500;
+  background: #d9dce8;
+  border: 0;
+  border-radius: 9999px;
+}
+app-root #app-content .header .header-buttons .dx-period a,
+app-root #app-content .header .header-buttons .dx-period span {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 16px;
+  line-height: 1.3;
+  color: #5a5878;
+  background: transparent;
+  border-radius: 9999px;
+  transition:
+    background 150ms ease-out,
+    color 150ms ease-out;
+}
+app-root #app-content .header .header-buttons .dx-period a:hover {
+  color: #291a5f;
+  background: transparent;
+}
+app-root #app-content .header .header-buttons .dx-period span.dx-current {
+  color: #fff;
+  background: #0664ff;
+}
+app-root #app-content .header .header-buttons .dx-period span.dx-off {
+  color: #6c6b87;
+}
+
+/* Views inside a page: `.hm-tab` (Tabs.css) */
+app-root #app-content .dx-tabs {
+  gap: 16px;
+}
+app-root #app-content .dx-tabs a {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+  padding: 8px 24px 8px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #291a5f;
+  border-bottom: 2px solid transparent;
+}
+app-root #app-content .dx-tabs a.dx-current {
+  border-bottom-color: #0664ff;
+}
+app-root #app-content .dx-tabs small {
+  align-self: flex-start;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #5a5878;
+}
+
+/* Cards: `.hm-card` and `.hm-kpitile`: white, 1px #b7b9be, 8px corners, no shadow */
+app-root #app-content .tile,
+app-root #app-content div.chart-tile {
+  background: #fff;
+  border: 1px solid #b7b9be;
+  border-radius: 8px;
+  box-shadow: none;
+}
+app-root #app-content highcharts-chart.dx-chart {
+  display: block;
+  overflow: hidden;
+  border-radius: 7px;
+}
+app-root #app-content .tile .info-icon-tile {
+  border-radius: 7px;
+}
+app-root #app-content div.chart-tile {
+  height: auto;
+  margin-bottom: 24px;
+}
+/* The quadrant's four boxes are sized to fill it exactly, so its edge is a shadow, not a border. */
+app-root #app-content .quadrant {
+  background: #fff;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #b7b9be;
+}
+
+/*
+ * Summary tiles: `.hm-kpitile` has a 4px quartile bar across the top (KpiTile.css) and the
+ * quartile as a pill in the corner (`.hm-pill[data-corner]`, QuartilePill.css).
+ */
+app-root #app-content .tile div.ranking {
+  height: 4px;
+  border-radius: 7px 7px 0 0;
+}
+app-root #app-content .tile div.ranking.rank-1 {
+  background: #1f9d55;
+}
+app-root #app-content .tile div.ranking.rank-2 {
+  background: #ae7700;
+}
+app-root #app-content .tile div.ranking.rank-3 {
+  background: #c96a06;
+}
+app-root #app-content .tile div.ranking.rank-4 {
+  background: #be123c;
+}
+app-root #app-content .tile div.ranking.no-data {
+  background: #d9dce8;
+}
+app-root #app-content .tile div.ranking div.ranking-number {
+  top: 12px;
+  right: 8px;
+  width: auto;
+  height: auto;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 16px;
+}
+app-root #app-content .tile div.ranking.rank-1 div.ranking-number {
+  color: #0f5132;
+  background: #e6f4ea;
+}
+app-root #app-content .tile div.ranking.rank-2 div.ranking-number {
+  color: #92400e;
+  background: #fef3c7;
+}
+app-root #app-content .tile div.ranking.rank-3 div.ranking-number {
+  color: #593f07;
+  background: #f7e09e;
+}
+app-root #app-content .tile div.ranking.rank-4 div.ranking-number {
+  color: #991b1b;
+  background: #fee2e2;
+}
+app-root #app-content .tile div.ranking.no-data div.ranking-number {
+  color: #5a5878;
+  background: #f4f5f9;
+}
+app-root #app-content .tile div.ranking.rank-1 div.ranking-number span::before {
+  content: 'Quartile 1';
+}
+app-root #app-content .tile div.ranking.rank-2 div.ranking-number span::before {
+  content: 'Quartile 2';
+}
+app-root #app-content .tile div.ranking.rank-3 div.ranking-number span::before {
+  content: 'Quartile 3';
+}
+app-root #app-content .tile div.ranking.rank-4 div.ranking-number span::before {
+  content: 'Quartile 4';
+}
+app-root #app-content .tile div.ranking div.ranking-hover div.ranking-explanation {
+  right: 8px;
+  border: 1px solid #d9dce8;
+  border-radius: 4px;
+  box-shadow:
+    0 4px 12px -1px #291a5f1f,
+    0 1px 3px #291a5f14;
+}
+app-root #app-content .tile div.ranking div.ranking-hover div.arrow-down {
+  display: none;
+}
+app-root #app-content .info-icon-tile div.body {
+  padding-top: 4px;
+}
+/* Tile title: h4. Value: `.hm-card__value`, at the compact card's h3 scale to fit the live tile. */
+app-root #app-content .info-icon-tile div.body div.title {
+  max-width: 68%;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #291a5f;
+}
+app-root #app-content .info-icon-tile div.body div.icon-tile-content div.value span.number {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: #291a5f;
+  letter-spacing: -0.02em;
+}
+app-root #app-content .info-icon-tile div.body div.icon-tile-content div.value span.descriptor,
+app-root #app-content .info-icon-tile div.body div.icon-tile-content div.value span.units {
+  font-weight: 500;
+  color: #5a5878;
+}
+app-root #app-content .info-icon-tile div.body div.icon-tile-content div.value i {
+  color: #5a5878;
+}
+app-root #app-content .info-icon-tile div.body div.difference,
+app-root #app-content .info-icon-tile div.body div.no-data {
+  font-size: 14px;
+  color: #5a5878;
+}
+app-root #app-content .info-icon-tile div.body div.difference i {
+  color: #0664ff;
+}
+
+/* Section headings: h3 */
+app-root #app-content div.report-body div.report-section div.section-name,
+app-root #app-content dashboard-section div.section-name {
+  color: #291a5f;
+}
+app-root #app-content div.report-body div.report-section div.section-name {
+  height: 64px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+app-root #app-content dashboard-section div.section-name span {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+app-root #app-content div.section-name small {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #5a5878;
+}
+
+/* Search: `.hm-search .hm-control` (SearchInput.css, app/app.css) */
+app-root #app-content div.analysis-body div.search-bar input {
+  height: 40px;
+  padding: 0 8px;
+  font-size: 14px;
+  color: #291a5f;
+  background: #fff;
+  border: 1px solid #5a5878;
+  border-radius: 8px;
+}
+app-root #app-content div.analysis-body div.search-bar input:focus-visible {
+  border-color: #0664ff;
+}
+app-root #app-content div.analysis-body div.search-bar i {
+  color: #5a5878;
+}
+
+/* Checkboxes: `.hm-checkbox` colours, on the native control */
+app-root #app-content input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #0664ff;
+  vertical-align: middle;
+}
+app-root #app-content .dx-toggle {
+  font-size: 14px;
+  color: #291a5f;
+}
+
+/*
+ * Tables: `.hm-table` (Table.css): black header row with white 11px uppercase labels, 8px 16px
+ * cells, one #d9dce8 line under each row and no column lines, #f4f5f9 row hover. The Hub's 60px
+ * row height is left out: the Indicators view has 116 rows.
+ */
+app-root #app-content div.analysis-body div.data-sets-table-wrapper {
+  background: #fff;
+  border: 1px solid #b7b9be;
+  border-radius: 8px;
+}
+app-root #app-content div.analysis-body div.data-sets-table-wrapper:not(.dx-indicators) {
+  overflow-x: hidden;
+}
+app-root #app-content div.analysis-body div.data-sets-table-wrapper table {
+  border: 0;
+}
+app-root #app-content div.analysis-body div.data-sets-table-wrapper table thead {
+  border-bottom: 0;
+}
+app-root #app-content div.analysis-body div.data-sets-table-wrapper table thead th {
+  height: auto;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+  background: #000;
+  border-right: 0;
+  border-left: 0;
+  box-shadow: none;
+  border-bottom: 1px solid #d9dce8;
+}
+app-root #app-content div.analysis-body div.data-sets-table-wrapper table thead th i {
+  color: #fff;
+}
+app-root #app-content div.analysis-body div.data-sets-table-wrapper table tbody tr {
+  font-size: 14px;
+  font-weight: 400;
+  color: #291a5f;
+  border-bottom: 1px solid #d9dce8;
+}
+app-root #app-content div.analysis-body div.data-sets-table-wrapper table tbody tr:not(.dx-theme):hover {
+  background: #f4f5f9;
+}
+app-root #app-content div.analysis-body div.data-sets-table-wrapper table tbody tr td {
+  padding: 8px 16px;
+  border-right: 0;
+}
+app-root #app-content .dx-indicators tr.dx-theme td {
+  font-weight: 600;
+  color: #291a5f;
+  background: #eef7ff;
+}
+app-root #app-content .dx-indicators tr.dx-theme small {
+  color: #5a5878;
+}
+app-root #app-content .dx-indicators thead th:first-child {
+  border-top-left-radius: 7px;
+}
+app-root #app-content .dx-indicators thead th:last-child {
+  border-top-right-radius: 7px;
+}
+app-root #app-content .dx-indicators tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 7px;
 }
