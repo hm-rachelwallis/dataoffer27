@@ -1,0 +1,16 @@
+@import './tokens.css';
+
+/*
+ * Global rules are kept to the minimum, because each area loads the live site's own
+ * stylesheet and must not inherit anything from here. Styles for the neutral index
+ * shell live under .shell in AppShell.css.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}

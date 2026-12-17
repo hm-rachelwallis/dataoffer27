@@ -1,0 +1,563 @@
+/*
+ * Proposed design changes to Reporting (PU-555). Everything the live site already styles still
+ * comes from public/live/reporting/reporting.css; this file only styles what is new. Every rule
+ * is prefixed dx- so it cannot touch the other areas. Colours are the live site's own.
+ */
+
+/*
+ * Vertical nav in the style of the Housemark Hub (Rachel, 17 December 2026). This is the one
+ * part of Reporting that does not use the live site's look. Sizes and colours are the Hub's
+ * side-nav values written out as plain numbers; nothing is imported from next-gen.
+ */
+.dx-shell {
+  display: flex;
+  min-height: 100vh;
+}
+.dx-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dx-side {
+  position: sticky;
+  top: 0;
+  z-index: 100002;
+  display: flex;
+  flex: 0 0 260px;
+  flex-direction: column;
+  width: 260px;
+  height: 100vh;
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #291a5f;
+  background: #fff;
+  border-right: 1px solid #d9dce8;
+  transition: width 250ms cubic-bezier(0, 0, 0.2, 1), flex-basis 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+.dx-side[data-collapsed] {
+  flex-basis: 56px;
+  width: 56px;
+  min-width: 0;
+  overflow: hidden;
+}
+.dx-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 12px;
+}
+.dx-side[data-collapsed] .dx-side__head {
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+.dx-side a.dx-side__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #291a5f;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.dx-side .dx-side__logo img {
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  object-fit: contain;
+  background: #291a5f;
+  border-radius: 4px;
+}
+.dx-side__toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  color: #291a5f;
+  background: #eef7ff;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.dx-side__toggle:hover {
+  background: #d0e0f6;
+}
+hr.dx-side__rule {
+  flex: none;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #d9dce8;
+}
+.dx-side__menu {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+}
+.dx-side__signout {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+}
+.dx-side__signout {
+  padding-top: 0;
+}
+.dx-side__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dx-side__group[hidden] {
+  display: none;
+}
+.dx-side .dx-side__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: #291a5f;
+  text-align: left;
+  text-decoration: none;
+  background: #eef7ff;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+.dx-side .dx-side__item svg,
+.dx-side .dx-side__toggle svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.dx-side .dx-side__item:hover {
+  background: #d0e0f6;
+}
+.dx-side .dx-side__item:focus-visible,
+.dx-side__toggle:focus-visible,
+.dx-side a.dx-side__logo:focus-visible {
+  outline: 2px solid #0664ff;
+  outline-offset: 4px;
+}
+.dx-side .dx-side__item[aria-current='page'] {
+  color: #fff;
+  background: #0664ff;
+}
+.dx-side__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dx-side .dx-side__account {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px;
+  font-family: inherit;
+  color: #291a5f;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.dx-side .dx-side__account:hover {
+  background: #f4f5f9;
+}
+.dx-side .dx-side__account:focus-visible {
+  outline: 2px solid #0664ff;
+  outline-offset: 4px;
+}
+.dx-side__footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+}
+.dx-side[data-collapsed] .dx-side__footer {
+  justify-content: center;
+  padding: 8px;
+}
+.dx-side__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: #d90c89;
+  border-radius: 9999px;
+}
+.dx-side[data-collapsed] .dx-side__avatar {
+  width: 40px;
+  height: 40px;
+}
+.dx-side__user {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dx-side__user span,
+.dx-side__user strong,
+.dx-side__user small {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dx-side__user strong {
+  font-weight: 600;
+}
+.dx-side__user small {
+  font-size: 12px;
+  color: #5a5878;
+}
+.dx-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The organisation and My account menus keep the live styles, but open from the top of the page
+   column, not from under a 75px top bar. Starts at app-root to outrank the live sheet. */
+app-root div.navigation-header.dx-menus {
+  display: block;
+  height: 0;
+}
+app-root div.navigation-header.dx-menus ul.navbar-list {
+  display: block;
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+app-root div.navigation-header.dx-menus ul.navbar-list li {
+  display: block;
+  height: 0;
+}
+app-root div.navigation-header.dx-menus ul.navbar-list li.dropdown-full-width-content div.navigation-menu {
+  top: 0;
+}
+
+/* Section list that stays in view on the full report */
+.dx-jump {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+.dx-jump-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 15px;
+}
+.dx-jump ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-jump li {
+  display: flex;
+  align-items: center;
+}
+/* Space between groups of sections */
+.dx-jump li {
+  margin-right: 1.4rem;
+}
+.dx-jump-group {
+  margin-right: 0.2rem;
+  font-size: 0.8em;
+  color: #6c757d;
+  white-space: nowrap;
+}
+.dx-jump-all {
+  flex: none;
+  padding: 0.3rem 0.2rem;
+  color: #0664ff;
+  background: none;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dx-jump-all:hover {
+  color: #004dcd;
+}
+.dx-section-toggle {
+  cursor: pointer;
+}
+.dx-jump a {
+  display: block;
+  padding: 0.75rem 0.4rem;
+  font-size: 0.94em;
+  color: #0664ff;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+.dx-jump a:hover {
+  color: #004dcd;
+  text-decoration: none;
+}
+.dx-jump a.dx-current {
+  color: #291a5f;
+  border-bottom-color: #0664ff;
+}
+
+/* Indicators table: the 2027 catalogue by theme and frequency */
+.dx-toggle {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 0.9em;
+}
+.dx-indicators th.dx-current,
+.dx-indicators td.dx-current {
+  background: #e6efff;
+}
+.dx-indicators td.dx-tick {
+  text-align: center;
+  width: 96px;
+  color: #0664ff;
+}
+.dx-indicators td.dx-tick span {
+  color: #b1b0b0;
+}
+.dx-indicators tr.dx-theme td {
+  padding: 10px 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #291a5f;
+}
+.dx-indicators tr.dx-theme small {
+  margin-left: 6px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.dx-flag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  font-size: 0.75em;
+  color: #fff;
+  background: #0664ff;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.dx-flag.dx-flag-quiet {
+  color: #495057;
+  background: #e9ecef;
+}
+
+/* The Indicators table scrolls with the page, under a header row that stays in view. The live
+   datasets table sits in a fixed 700px box with its own scrollbar. */
+div.analysis-body div.data-sets-table-wrapper.dx-indicators {
+  max-height: none;
+  min-height: 0;
+  overflow: visible;
+}
+.dx-indicators thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-left: 15px;
+  background: #fff;
+  box-shadow: 0 1.5px 0 #dadada;
+}
+.dx-indicators th.dx-value,
+.dx-indicators td.dx-value {
+  padding-right: 15px;
+  text-align: right;
+  white-space: nowrap;
+}
+.dx-indicators td.name {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* Quarterly / Annual filter, first in the row of filters under a page title. Live colours. */
+.header .header-buttons .dx-period {
+  display: flex;
+  flex: none;
+  align-self: center;
+  margin-right: 20px;
+  overflow: hidden;
+  font-size: 0.9em;
+  border: 1px solid #0664ff;
+  border-radius: 3px;
+}
+.header .header-buttons .dx-period a,
+.header .header-buttons .dx-period span {
+  padding: 0.25rem 0.9rem;
+  color: #0664ff;
+  text-decoration: none;
+  white-space: nowrap;
+  background: #fff;
+}
+.header .header-buttons .dx-period a:hover {
+  background: #e6efff;
+}
+.header .header-buttons .dx-period span.dx-current {
+  color: #fff;
+  background: #0664ff;
+}
+.header .header-buttons .dx-period span.dx-off {
+  color: #b1b0b0;
+  cursor: not-allowed;
+}
+
+/* Views inside one page (Datasets: download list and indicators). Same look as the report's section list. */
+.dx-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 4px;
+}
+.dx-tabs a {
+  padding: 0.6rem 0.2rem;
+  margin-right: 1.2rem;
+  color: #0664ff;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.dx-tabs a:hover {
+  color: #004dcd;
+}
+.dx-tabs a.dx-current {
+  color: #291a5f;
+  border-bottom-color: #0664ff;
+}
+.dx-tabs small {
+  color: #6c757d;
+}
+
+/*
+ * Page header in the style of the Housemark Hub (Rachel, 17 December 2026): breadcrumb, title and
+ * one line of description on a pale blue band, then a white row for filters and views. Values are
+ * the Hub's, written out. Rules start at app-root to outrank the live sheet, which loads later.
+ */
+app-root div.dashboard-header .dx-headcol {
+  padding: 0;
+}
+.dx-head {
+  padding: 32px 32px 24px;
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #291a5f;
+  background: #eef7ff;
+  border-bottom: 1px solid #d9dce8;
+}
+.dx-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #5a5878;
+  text-transform: uppercase;
+}
+.dx-crumbs svg {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+app-root .dx-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #5a5878;
+  text-decoration: underline;
+}
+app-root .dx-crumbs a:hover {
+  text-decoration-thickness: 2px;
+}
+.dx-crumbs__sep {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  background: #5a5878;
+  border-radius: 9999px;
+}
+.dx-crumbs [aria-current='page'] {
+  color: #291a5f;
+}
+app-root div.dashboard-header .dx-head div.top-row {
+  align-items: flex-start;
+  margin-bottom: 0;
+  padding-right: 0;
+}
+app-root div.dashboard-header .dx-head div.top-row h1 {
+  margin: 0;
+  padding: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #291a5f;
+}
+app-root div.dashboard-header .dx-head div.top-row div.action-buttons {
+  flex: none;
+  gap: 15px;
+  height: auto;
+  padding-top: 4px;
+  font-family: Roboto, sans-serif;
+}
+app-root div.dashboard-header .dx-head div.action-buttons button {
+  margin-right: 0;
+}
+app-root div.dashboard-header .dx-head div.action-buttons div.manage-dropdown {
+  margin: 0;
+  background: transparent;
+}
+.dx-head p.dx-head__sub {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #5a5878;
+}
+app-root div.dashboard-header .header.dx-filters {
+  padding: 14px 32px 0;
+  background: #fff;
+}
+app-root div.dashboard-header .header.dx-filters div.header-buttons {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 0;
+  padding-bottom: 14px;
+}
+.dx-filters .dx-tabs {
+  margin-top: -6px;
+}
