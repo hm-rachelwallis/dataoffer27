@@ -6,7 +6,8 @@ import Highcharts from 'highcharts'
 import 'highcharts/highcharts-more'
 import 'highcharts/modules/accessibility'
 import { HighchartsReact } from 'highcharts-react-official'
-import { createElement } from 'react'
+import { createElement, type ReactNode } from 'react'
+import type { TileChartType } from './chartTypes'
 import { reportingOrganisation, type PeerChartData, type StackedChartData, type TrendData } from '../../fixtures/reporting'
 
 const INK = '#291a5f'
@@ -48,22 +49,26 @@ const categoryAxis = (categories: string[]): Highcharts.XAxisOptions => ({
 })
 
 /** Keeps the live page's `highcharts-chart` host element, which its tile layout selects on. */
-function Chart({ options, tile }: { options: Highcharts.Options; tile?: boolean }) {
-  return createElement('highcharts-chart', { className: tile ? 'tile-chart dx-chart' : 'dx-chart' }, <HighchartsReact highcharts={Highcharts} options={options} />)
+function Chart({ options }: { options: Highcharts.Options }) {
+  return createElement('highcharts-chart', { className: 'dx-chart' }, <HighchartsReact highcharts={Highcharts} options={options} />)
 }
 
 const round = (value: number) => Highcharts.numberFormat(value, Math.abs(value) >= 100 ? 0 : 1)
 
-/**
- * Small tile: the organisation over time as a line, on a band for the middle half of peers and a
- * dashed peer median. Live draws columns with three floating bars for the quartiles.
- */
-export function TrendChart({ data }: { data: TrendData }) {
-  const options: Highcharts.Options = {
-    ...base(data.title, 268),
+const tileLegend: Highcharts.LegendOptions = { enabled: true, align: 'left', verticalAlign: 'bottom', margin: 6, padding: 0, itemStyle: text(MUTED, '11px'), symbolRadius: 2 }
+
+/** Tile charts carry no title of their own: the tile's header row holds it, beside the chart-type button. */
+const TILE = 268
+const TILE_HEAD = 52
+const tileBase = (title: string, type?: string): Highcharts.Options => ({ ...base(title, TILE - TILE_HEAD, type), title: { text: undefined }, chart: { ...base(title, TILE - TILE_HEAD, type).chart, spacing: [4, 16, 12, 12] } })
+
+/** The organisation over time as a line, on a band for the middle half of peers and a dashed peer median. */
+function lineOptions(data: TrendData): Highcharts.Options {
+  return {
+    ...tileBase(data.title),
     xAxis: categoryAxis(data.categories),
     yAxis: axis(data.unit),
-    legend: { enabled: true, align: 'left', verticalAlign: 'bottom', margin: 6, padding: 0, itemStyle: text(MUTED, '11px'), symbolRadius: 2 },
+    legend: tileLegend,
     tooltip: { ...tooltip, shared: true },
     series: [
       {
@@ -81,7 +86,123 @@ export function TrendChart({ data }: { data: TrendData }) {
       { type: 'line', name: reportingOrganisation, data: data.values, color: BLUE, lineWidth: 2.5, marker: { enabled: true, radius: 4, symbol: 'circle' } },
     ],
   }
-  return <Chart options={options} tile />
+}
+
+/** The organisation as a column for each period, with the peer median as a line across them. */
+function columnOptions(data: TrendData): Highcharts.Options {
+  return {
+    ...tileBase(data.title),
+    xAxis: categoryAxis(data.categories),
+    yAxis: axis(data.unit),
+    legend: tileLegend,
+    tooltip: { ...tooltip, shared: true },
+    plotOptions: { column: { borderWidth: 0, borderRadius: 2, pointPadding: 0.15 }, series: { animation: false } },
+    series: [
+      { type: 'column', name: reportingOrganisation, data: data.values, color: BLUE },
+      { type: 'line', name: 'Peer median', data: data.median, color: INK, dashStyle: 'ShortDash', lineWidth: 1.5, marker: { enabled: true, radius: 3, symbol: 'diamond' } },
+    ],
+  }
+}
+
+/** The peer group's spread for each period as a box, with the organisation as a dot on it. */
+function boxOptions(data: TrendData): Highcharts.Options {
+  const boxes = data.categories.map((_, index) => {
+    const [q1, median, q3] = [data.q1[index], data.median[index], data.q3[index]].sort((a, b) => a - b)
+    // The fixture holds quartiles only, so the whiskers are drawn at a made-up distance beyond them.
+    const reach = (q3 - q1) * 0.7
+    // A percentage cannot pass 100.
+    const top = data.unit === 'Per cent' ? Math.min(100, q3 + reach) : q3 + reach
+    return [+(q1 - reach).toPrecision(3), q1, median, q3, +top.toPrecision(3)]
+  })
+  return {
+    ...tileBase(data.title),
+    xAxis: categoryAxis(data.categories),
+    yAxis: { ...axis(data.unit), max: data.unit === 'Per cent' ? 100 : undefined, endOnTick: data.unit !== 'Per cent' },
+    legend: tileLegend,
+    series: [
+      { type: 'boxplot', name: 'Peer group', data: boxes, color: INK, fillColor: BAND, medianColor: INK, medianWidth: 2, whiskerLength: '40%' },
+      { type: 'scatter', name: reportingOrganisation, data: data.values.map((y, x) => [x, y]), color: BLUE, zIndex: 5, marker: { symbol: 'circle', radius: 6, lineColor: '#ffffff', lineWidth: 2 }, tooltip: { headerFormat: '', pointFormat: `${reportingOrganisation}: <b>{point.y}</b>` } },
+    ],
+  }
+}
+
+/**
+ * The latest period only: the organisation's value on a half dial that runs across the peer
+ * group's range. Drawn as a half pie, which sizes itself to the tile.
+ */
+function gaugeOptions(data: TrendData): Highcharts.Options {
+  const last = data.categories.length - 1
+  const all = [...data.values, ...data.q1, ...data.q3]
+  const span = Math.max(...all) - Math.min(...all) || 1
+  const min = Math.floor(Math.min(...all) - span * 0.1)
+  const max = Math.ceil(Math.max(...all) + span * 0.1)
+  const value = data.values[last]
+  return {
+    ...tileBase('', 'pie'),
+    title: {
+      text: `<span style="font-size:30px;font-weight:700;color:${INK}">${value}</span><br/><span style="font-size:11px;color:${MUTED}">${data.categories[last]} · peer median ${data.median[last]}</span>`,
+      align: 'center',
+      verticalAlign: 'middle',
+      y: 56,
+      style: text(MUTED, '11px'),
+    },
+    subtitle: { text: `${min} to ${max}${data.unit ? ` ${data.unit.toLowerCase()}` : ''}`, align: 'center', verticalAlign: 'bottom', y: 4, style: text(MUTED, '11px') },
+    tooltip: { enabled: false },
+    plotOptions: {
+      pie: { startAngle: -90, endAngle: 90, center: ['50%', '88%'], size: '165%', innerSize: '68%', borderWidth: 0, dataLabels: { enabled: false }, enableMouseTracking: false },
+      series: { animation: false },
+    },
+    series: [
+      {
+        type: 'pie',
+        name: reportingOrganisation,
+        data: [
+          { name: reportingOrganisation, y: Math.max(0, value - min), color: BLUE },
+          { name: 'Rest of the range', y: Math.max(0, max - value), color: '#e3e8f2' },
+        ],
+      },
+    ],
+    accessibility: { description: `${data.title}: ${value}` },
+  }
+}
+
+/** The latest period as a figure, with the peer median and the move since the period before. */
+function InfoTile({ data }: { data: TrendData }) {
+  const last = data.categories.length - 1
+  const move = +(data.values[last] - data.values[last - 1]).toPrecision(3)
+  return (
+    <div className="dx-infotile">
+      <div className="dx-infotile__value">
+        {data.values[last]}
+        {data.unit && <span>{data.unit.toLowerCase()}</span>}
+      </div>
+      <div className="dx-infotile__line">
+        Peer median <b>{data.median[last]}</b> · {data.categories[last]}
+      </div>
+      <div className="dx-infotile__line">
+        {move === 0 ? 'No change' : `${move > 0 ? 'Up' : 'Down'} ${Math.abs(move)}`} since {data.categories[last - 1]}
+      </div>
+    </div>
+  )
+}
+
+const tileOptions = { line: lineOptions, column: columnOptions, box: boxOptions, gauge: gaugeOptions }
+
+/**
+ * Small tile: one indicator over time, drawn as the chosen type, under a header row with the
+ * title and any `action` (the chart-type button). Live draws columns with three floating bars
+ * for the quartiles.
+ */
+export function TrendChart({ data, type = 'line', action }: { data: TrendData; type?: TileChartType; action?: ReactNode }) {
+  return createElement(
+    'highcharts-chart',
+    { className: 'tile-chart dx-chart dx-tilechart' },
+    <div className="dx-tilehead">
+      <h3 title={data.title}>{data.title}</h3>
+      {action}
+    </div>,
+    type === 'info' ? <InfoTile data={data} /> : <HighchartsReact key={type} highcharts={Highcharts} options={tileOptions[type](data)} />,
+  )
 }
 
 /**
@@ -131,6 +252,49 @@ export function PeerBarChart({ data }: { data: PeerChartData }) {
       },
       // `position` is our own field on each point, for the tooltip.
     ] as Highcharts.SeriesOptionsType[],
+  }
+  return <Chart options={options} />
+}
+
+/** Analyse: one indicator over time at full size, as the Bespoke trend tile draws it. */
+export function TrendDetailChart({ data }: { data: TrendData }) {
+  return <Chart options={{ ...lineOptions(data), ...{ chart: base(data.title, 400).chart, title: base(data.title, 400).title } }} />
+}
+
+/**
+ * Analyse: two indicators against each other, one dot per peer, with the organisation picked out
+ * and each indicator's peer median drawn as a line, so the plot reads as four quarters.
+ */
+export function ScatterChart({ x, y }: { x: PeerChartData; y: PeerChartData }) {
+  const other = new Map(y.names.map((name, index) => [name, y.values[index]]))
+  const points = x.names.map((name, index) => ({ name, x: x.values[index], y: other.get(name) ?? 0 }))
+  const own = points.find((point) => point.name === reportingOrganisation)
+  const median = (value: number, vertical: boolean): Highcharts.XAxisPlotLinesOptions => ({
+    value,
+    color: INK,
+    width: 1.5,
+    dashStyle: 'ShortDash',
+    zIndex: 3,
+    label: { text: `Median ${round(value)}`, rotation: 0, align: vertical ? 'left' : 'right', x: vertical ? 6 : -6, y: vertical ? 12 : -6, style: text(INK, '11px', '500') },
+  })
+  const options: Highcharts.Options = {
+    ...base(`${y.title} against ${x.title}`, 460, 'scatter'),
+    xAxis: { title: { text: `${x.title}${x.unit ? ` (${x.unit.toLowerCase()})` : ''}`, style: text(MUTED, '11px') }, lineColor: '#d5d9e0', tickLength: 0, gridLineWidth: 1, gridLineColor: GRID, labels: { style: text(MUTED, '11px') }, plotLines: [median(x.median, true)] },
+    yAxis: { ...axis(), title: { text: `${y.title}${y.unit ? ` (${y.unit.toLowerCase()})` : ''}`, style: text(MUTED, '11px') }, plotLines: [median(y.median, false)] },
+    legend: tileLegend,
+    tooltip: { ...tooltip, headerFormat: '', pointFormat: `<b>{point.name}</b><br/>${x.title}: {point.x}<br/>${y.title}: {point.y}` },
+    series: [
+      { type: 'scatter', name: 'Peers', color: PEER, marker: { symbol: 'circle', radius: 5 }, data: points.filter((point) => point !== own) },
+      {
+        type: 'scatter',
+        name: reportingOrganisation,
+        color: BLUE,
+        zIndex: 5,
+        marker: { symbol: 'circle', radius: 8, lineColor: '#ffffff', lineWidth: 2 },
+        data: own ? [own] : [],
+        dataLabels: { enabled: true, format: reportingOrganisation, y: -12, style: { ...text(BLUE, '12px', '500'), textOutline: '2px #ffffff' } },
+      },
+    ],
   }
   return <Chart options={options} />
 }

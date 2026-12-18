@@ -1,10 +1,11 @@
-import { Hotel } from 'lucide-react'
+import { ChartCandlestick, ChartColumn, ChartLine, ChartScatter, ChevronDown, Gauge, Hotel, RectangleEllipsis, Search, Table2, TrendingDown, TrendingUp } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useOutletContext, useSearchParams } from 'react-router'
 import { englandOnlyThemes, kpis, kpiThemes, type Frequency } from '../../fixtures/kpis'
-import { latestValue, peerGroupName, peersInGroup, reportingData, type ReportChart, type SummaryTile, type TrendData } from '../../fixtures/reporting'
+import { analyseIndicator, analyseIndicators, analyseStart, latestValue, peerGroupName, peersInGroup, reportingData, type ReportChart, type SummaryTile, type TrendData } from '../../fixtures/reporting'
 import { periods, reportingPages, useReporting } from './period'
-import { PeerBarChart, StackedChart, StripChart, TrendChart } from './charts'
+import { PeerBarChart, ScatterChart, StackedChart, StripChart, TrendChart, TrendDetailChart } from './charts'
+import { tileChartTypes, type TileChartType } from './chartTypes'
 import type { ShellContext } from './ReportingShell'
 import { Tag } from './Tag'
 
@@ -117,7 +118,45 @@ function PageHead({ title, subTitle, actions, tabs, report }: { title: string; s
   )
 }
 
-function SmallChartTile({ data }: { data: TrendData }) {
+const typeIcons = { line: ChartLine, column: ChartColumn, box: ChartCandlestick, gauge: Gauge, info: RectangleEllipsis }
+
+/** Proposed: the chart-type choice from the live "Select PI and chart type" dialog, as a menu on the tile. */
+function ChartTypeMenu({ type, onType }: { type: TileChartType; onType: (type: TileChartType) => void }) {
+  const [open, setOpen] = useState(false)
+  const Current = typeIcons[type]
+  return (
+    <div className="dx-typemenu" onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}>
+      <button type="button" className="dx-typemenu__trigger" aria-haspopup="menu" aria-expanded={open} aria-label="Change chart type" title="Change chart type" onClick={() => setOpen(!open)}>
+        <Current size={18} aria-hidden="true" />
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="dx-typemenu__menu" role="menu">
+          {tileChartTypes.map(([id, label]) => {
+            const Icon = typeIcons[id]
+            return (
+              <button
+                key={id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={type === id}
+                onClick={() => {
+                  onType(id)
+                  setOpen(false)
+                }}
+              >
+                <Icon size={18} aria-hidden="true" />
+                {label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SmallChartTile({ data, type, onType }: { data: TrendData; type?: TileChartType; onType?: (type: TileChartType) => void }) {
   return (
     <div className="tile tile-height-3">
       <div className="small-chart-tile info-icon-tile icon-hover">
@@ -126,7 +165,7 @@ function SmallChartTile({ data }: { data: TrendData }) {
             <i className="far fa-edit" />
           </div>
         </div>
-        <TrendChart data={data} />
+        <TrendChart data={data} type={type} action={onType && <ChartTypeMenu type={type ?? 'line'} onType={onType} />} />
       </div>
     </div>
   )
@@ -134,84 +173,185 @@ function SmallChartTile({ data }: { data: TrendData }) {
 
 // ---- Annual summary ----------------------------------------------------------------------
 
-const quartileNames = ['first', 'second', 'third', 'fourth']
+// ---- Summary (proposed): Table and Chart views of every indicator, in the Hub's Monthly Pulse design ----
 
-function IconInfoTile({ tile }: { tile: SummaryTile }) {
+const tone = (tile: SummaryTile) => ((tile.direction === 'down') === tile.quartiles?.[0].startsWith('<=') ? 'good' : 'bad')
+
+function QuartilePill({ rank }: { rank: SummaryTile['rank'] }) {
   return (
-    <Tag is="icon-info-tile">
-      <div className="tile tile-height-2">
-        <div className="info-tile info-icon-tile icon-hover">
-          <div className="icons-hover-wrapper">
-            <div className="icons-hover-wrapper-inner bottom">
-              <i className="far fa-edit" />
-            </div>
-          </div>
-          <Tag is="small-icon-info-tile">
-            {tile.rank === null ? (
-              <>
-                <div className="ranking no-data" />
-                <div className="body">
-                  <div className="title">{tile.title}</div>
-                  <div className="no-data">No data available. Your organisation has not provided data for this measure</div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className={`ranking rank-${tile.rank}`}>
-                  <div className="ranking-number">
-                    {/* The live stylesheet draws the number. */}
-                    <span className="ranking-value" />
-                    <i className="fas fa-exclamation" />
-                  </div>
-                  <div className="ranking-hover">
-                    <div className="ranking-explanation">
-                      <span>
-                        {tile.rank} - This means you are in the {quartileNames[tile.rank - 1]} quartile for this measure
-                      </span>
-                      {tile.quartiles!.map((boundary, index) => (
-                        <span key={index}>
-                          Quartile {index + 1} is {boundary}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="arrow-down" />
-                  </div>
-                </div>
-                <div className="body">
-                  <div className="title">{tile.title}</div>
-                  <div className="icon-tile-content">
-                    <div className="value">
-                      <i className={tile.icon} />
-                      <span className="number">{tile.value}</span>
-                      <span className="descriptor">{tile.descriptor}</span>
-                    </div>
-                    <div className="difference">
-                      <div>
-                        <i className={`fas fa-sort-${tile.direction}`} />
-                        <span className="difference-value">
-                          {tile.direction === 'up' ? 'Up' : 'Down'} from {tile.previous}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </>
-            )}
-          </Tag>
-        </div>
-      </div>
-    </Tag>
+    <span className="dx-q" data-q={rank ?? 'none'} title={rank === null ? 'No data' : `Quartile ${rank}`}>
+      {rank === null ? '–' : `Q${rank}`}
+    </span>
   )
+}
+
+/** The change since the previous period: the Hub's inline delta, green for an improvement. */
+function Change({ tile, since }: { tile: SummaryTile; since: string }) {
+  return (
+    <span className="dx-change" data-tone={tone(tile)}>
+      {tile.direction === 'up' ? <TrendingUp size={16} aria-hidden="true" /> : <TrendingDown size={16} aria-hidden="true" />}
+      <b>
+        {tile.direction === 'up' ? 'Up' : 'Down'} {tile.change ?? `from ${tile.previous}`}
+      </b>
+      {tile.change && <span>vs {since}</span>}
+    </span>
+  )
+}
+
+/** Where the organisation sits in its peer group's range: the Hub's distribution strip. */
+function RangeStrip({ strip }: { strip: NonNullable<SummaryTile['strip']> }) {
+  return (
+    <div className="dx-strip">
+      <div className="dx-strip__track">
+        <div className="dx-strip__bar">
+          {strip.bands.map((width, index) => (
+            <i key={index} data-q={strip.quartiles[index]} style={{ width: `${width}%` }} />
+          ))}
+        </div>
+        <i className="dx-strip__median" style={{ left: `${strip.median}%` }} />
+        <i className="dx-strip__marker" style={{ left: `${strip.marker}%` }} />
+      </div>
+      <div className="dx-strip__ticks">
+        {strip.ticks.map(([label, value]) => (
+          <span key={label}>
+            <span>{label}</span>
+            {value}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Sparkline({ points }: { points: number[] }) {
+  const low = Math.min(...points)
+  const span = Math.max(...points) - low || 1
+  const line = points.map((point, index) => `${(index / (points.length - 1)) * 120},${(30 - ((point - low) / span) * 26).toFixed(1)}`).join(' ')
+  return (
+    <svg className="dx-spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points={`0,32 ${line} 120,32`} />
+      <polyline points={line} />
+    </svg>
+  )
+}
+
+function MetricCard({ tile, frequency, since }: { tile: SummaryTile; frequency: string; since: string }) {
+  return (
+    <article className="dx-mcard">
+      <div className="dx-mcard__chips">
+        {tile.theme && <span className="dx-chip dx-chip--theme">{tile.theme}</span>}
+        <span className="dx-chip">{frequency}</span>
+      </div>
+      <h3 className="dx-mcard__name">{tile.title}</h3>
+      {tile.rank === null ? (
+        <div className="dx-nodata">
+          <b>No data available</b>
+          <p>Nothing submitted for this period.</p>
+        </div>
+      ) : (
+        <>
+          <div className="dx-mcard__headline">
+            {tile.value}
+            {tile.descriptor && <span className="dx-mcard__unit">{tile.descriptor}</span>}
+            <QuartilePill rank={tile.rank} />
+          </div>
+          {tile.strip && <RangeStrip strip={tile.strip} />}
+          <Change tile={tile} since={since} />
+        </>
+      )}
+    </article>
+  )
+}
+
+function MetricTable({ tiles, latest, showTheme }: { tiles: SummaryTile[]; latest: string; showTheme: boolean }) {
+  const tick = (tile: SummaryTile, index: number) => tile.strip?.ticks[index][1] ?? '–'
+  return (
+    <div className="dx-mtable-wrap">
+      <table className="dx-mtable">
+        <thead>
+          <tr>
+            <th>Indicator</th>
+            <th>Trend</th>
+            <th data-end>Previous</th>
+            <th data-end>{latest}</th>
+            <th>Quartile</th>
+            <th data-end>Q3</th>
+            <th data-end>Median</th>
+            <th data-end>Q1</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tiles.map((tile) => (
+            <tr key={`${tile.theme}-${tile.title}`}>
+              <td>
+                {tile.title}
+                {showTheme && tile.theme && <small>{tile.theme}</small>}
+              </td>
+              <td>{tile.spark && <Sparkline points={tile.spark} />}</td>
+              <td data-end>{tile.previous ?? '–'}</td>
+              <td data-end>
+                <b>{tile.rank === null ? 'NS*' : `${tile.value}${tile.descriptor === '%' ? '%' : ''}`}</b>
+              </td>
+              <td>
+                <QuartilePill rank={tile.rank} />
+              </td>
+              <td data-end>{tick(tile, 2)}</td>
+              <td data-end>{tick(tile, 1)}</td>
+              <td data-end>{tick(tile, 0)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+const summaryViews = [
+  ['table', 'Table', Table2],
+  ['chart', 'Chart', ChartLine],
+] as const
+
+const groupings = [
+  ['theme', 'Theme'],
+  ['quartile', 'Quartile'],
+  ['none', 'None'],
+] as const
+
+const quartileGroups = ['Quartile 4: the lowest quarter of your peer group', 'Quartile 3', 'Quartile 2', 'Quartile 1: the top quarter of your peer group', 'No data']
+
+/** Splits the tiles under headings. By quartile, the weakest come first: that is where attention goes. */
+function groupTiles(tiles: SummaryTile[], by: string) {
+  if (by === 'none') return [{ name: '', tiles }]
+  const key = (tile: SummaryTile) => (by === 'quartile' ? quartileGroups[tile.rank === null ? 4 : 4 - tile.rank] : (tile.theme ?? 'Other'))
+  const names = by === 'quartile' ? quartileGroups : [...new Set(tiles.map(key))]
+  return names.map((name) => ({ name, tiles: tiles.filter((tile) => key(tile) === name) })).filter((group) => group.tiles.length > 0)
 }
 
 export function SummaryPage() {
   const { period, data } = useReporting()
+  const [params, setParams] = useSearchParams()
+  const [search, setSearch] = useState('')
+  const view = params.get('view') === 'chart' ? 'chart' : 'table'
+  const by = groupings.some(([id]) => id === params.get('group')) ? params.get('group')! : 'theme'
+  const set = (name: string, value: string, standard: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (value === standard) next.delete(name)
+        else next.set(name, value)
+        return next
+      },
+      { replace: true },
+    )
+  const wanted = search.trim().toLowerCase()
+  const tiles = data.summary.filter((tile) => !wanted || tile.title.toLowerCase().includes(wanted))
+  const since = period === 'quarterly' ? 'prior quarter' : 'prior year'
   return (
     <Tag is="annual-summary-dashboard">
       <div id="annual-summary-dashboard" className="container-fluid dashboard">
         <PageHead
           title={data.summaryTitle}
-          subTitle="Your headline indicators compared with your peer group."
+          subTitle="Every indicator compared with your peer group."
           actions={
             <>
               <button type="button">Download</button>
@@ -220,18 +360,70 @@ export function SummaryPage() {
           }
         />
         <div id="annual-repairs-dashboard-body" className="dashboard-body">
-          <div id="dashboard-export-wrapper">
-            {data.summary.map((tiles, index) => (
-              <div key={`${period}-${index}`} className="col-lg-6">
-                <div className={`dashboard-contents ${index === 0 ? 'col-left' : 'col-right'}`}>
-                  <div className="tiles-container">
-                    {tiles.map((tile) => (
-                      <IconInfoTile key={tile.title} tile={tile} />
-                    ))}
-                  </div>
-                </div>
+          <div id="dashboard-export-wrapper" className="dx-groups">
+            <div className="dx-rail">
+              <div className="dx-rail__views" role="tablist" aria-label="View">
+                {summaryViews.map(([id, label, Icon]) => (
+                  <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => set('view', id, 'table')}>
+                    <Icon size={18} aria-hidden="true" />
+                    {label}
+                  </button>
+                ))}
               </div>
-            ))}
+              <div className="dx-rail__controls">
+                <span className="dx-rail__label">Group by</span>
+                <div className="dx-seg">
+                  {groupings.map(([id, label]) => (
+                    <button key={id} type="button" aria-pressed={by === id} onClick={() => set('group', id, 'theme')}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <label className="dx-rail__search">
+                  <Search size={16} aria-hidden="true" />
+                  <input type="search" placeholder="Search indicators" aria-label="Search indicators" value={search} onChange={(event) => setSearch(event.target.value)} />
+                </label>
+              </div>
+            </div>
+            <div className="dx-railpanel">
+              {tiles.length === 0 && <p className="dx-none">No indicators match "{search}".</p>}
+              {groupTiles(tiles, by).map((group) => {
+                const body =
+                  view === 'chart' ? (
+                    <div className="dx-mcard-grid">
+                      {group.tiles.map((tile) => (
+                        <MetricCard key={`${tile.theme}-${tile.title}`} tile={tile} frequency={data.label} since={since} />
+                      ))}
+                    </div>
+                  ) : (
+                    <MetricTable tiles={group.tiles} latest={data.latest} showTheme={by !== 'theme'} />
+                  )
+                if (!group.name) return <div key={period}>{body}</div>
+                return (
+                  <details key={`${period}-${by}-${group.name}`} className="dx-group" open>
+                    <summary>
+                      <ChevronDown size={18} aria-hidden="true" />
+                      <span className="dx-group__name">{group.name}</span>
+                      <span className="dx-group__count">{group.tiles.length} indicators</span>
+                      {by !== 'quartile' && (
+                        <span className="dx-group__mix">
+                          {([1, 2, 3, 4] as const).map((rank) => {
+                            const count = group.tiles.filter((tile) => tile.rank === rank).length
+                            return count > 0 ? (
+                              <span key={rank} className="dx-q" data-q={rank} title={`${count} in quartile ${rank}`}>
+                                Q{rank} · {count}
+                              </span>
+                            ) : null
+                          })}
+                        </span>
+                      )}
+                    </summary>
+                    {body}
+                  </details>
+                )
+              })}
+              {view === 'table' && data.summary.some((tile) => tile.rank === null) && <p className="dx-note">NS* Not submitted for this period.</p>}
+            </div>
           </div>
         </div>
       </div>
@@ -329,14 +521,31 @@ export function VfmPage() {
 
 // ---- Bespoke dashboard -------------------------------------------------------------------
 
+/** So the page shows a mix of chart types before anyone has chosen any. */
+const startingTypes: TileChartType[] = ['line', 'column', 'box', 'gauge', 'info', 'column']
+const typesKey = 'dx-reporting-bespoke-types'
+
 export function BespokePage() {
   const { period, data } = useReporting()
+  // The chart type chosen for each tile, by indicator name, kept between visits.
+  const [chosen, setChosen] = useState<Record<string, TileChartType>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(typesKey) ?? '{}')
+    } catch {
+      return {}
+    }
+  })
+  const choose = (title: string, type: TileChartType) => {
+    const next = { ...chosen, [title]: type }
+    setChosen(next)
+    localStorage.setItem(typesKey, JSON.stringify(next))
+  }
   return (
     <Tag is="bespoke-dashboard">
       <div id="bespoke-dashboard" className="container-fluid dashboard">
         <PageHead
           title="Bespoke dashboard"
-          subTitle="The charts you have chosen, shown over time."
+          subTitle="The charts you have chosen. Change how each one is drawn from its chart-type button."
           actions={
             <>
               <button type="button" id="change-style-button">
@@ -355,9 +564,9 @@ export function BespokePage() {
               {data.bespoke.map((tiles, index) => (
                 <Tag key={`${period}-${index}`} is="column-components-container">
                   <div className={`${index === 0 ? 'col-left' : 'col-right'} dashboard-contents`}>
-                    {tiles.map((tile) => (
+                    {tiles.map((tile, row) => (
                       <Tag key={tile.title} is="small-chart-tile">
-                        <SmallChartTile data={tile} />
+                        <SmallChartTile data={tile} type={chosen[tile.title] ?? startingTypes[(row * 2 + index) % startingTypes.length]} onType={(type) => choose(tile.title, type)} />
                       </Tag>
                     ))}
                   </div>
@@ -527,23 +736,115 @@ function Report({ title, sections }: { title: string; sections: { name: string; 
 
 // ---- Analyse and Datasets ----------------------------------------------------------------
 
+// ---- Analyse (proposed): one indicator in detail, or two against each other -----------------
+
+const analyseCharts = [
+  ['ranked', 'Peer comparison', ChartColumn],
+  ['box', 'Distribution', ChartCandlestick],
+  ['trend', 'Over time', ChartLine],
+  ['scatter', 'Scatterplot', ChartScatter],
+] as const
+
+type Analysed = NonNullable<ReturnType<typeof analyseIndicator>>
+
+function IndicatorSelect({ label, value, period, onChange }: { label: string; value: number; period: 'quarterly' | 'annual'; onChange: (id: number) => void }) {
+  return (
+    <label className="dx-field">
+      <span>{label}</span>
+      <select value={value} onChange={(event) => onChange(Number(event.target.value))}>
+        {analyseIndicators(period).map(({ theme, indicators }) => (
+          <optgroup key={theme} label={theme}>
+            {indicators.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+/** The headline figures for one indicator, beside the chart. */
+function AnalyseFacts({ indicator, since, axis }: { indicator: Analysed; since: string; axis?: string }) {
+  const { tile } = indicator
+  return (
+    <section className="dx-facts">
+      {axis && <span className="dx-chip">{axis}</span>}
+      <h3>{indicator.name}</h3>
+      <span className="dx-chip dx-chip--theme">{indicator.theme}</span>
+      <div className="dx-mcard__headline">
+        {tile.value}
+        {tile.descriptor && <span className="dx-mcard__unit">{tile.descriptor}</span>}
+        <QuartilePill rank={tile.rank} />
+      </div>
+      {tile.strip && <RangeStrip strip={tile.strip} />}
+      <dl>
+        <dt>Peer median</dt>
+        <dd>{tile.peerMedian}</dd>
+        <dt>Position</dt>
+        <dd>
+          {indicator.position} of {indicator.of}
+        </dd>
+        <dt>Better is</dt>
+        <dd>{indicator.lowerIsBetter ? 'Lower' : 'Higher'}</dd>
+      </dl>
+      <Change tile={tile} since={since} />
+    </section>
+  )
+}
+
 export function AnalysePage() {
-  const { period, data } = useReporting()
+  const { period } = useReporting()
+  const [params, setParams] = useSearchParams()
+  const set = (changes: Record<string, string>) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        for (const [name, value] of Object.entries(changes)) next.set(name, value)
+        return next
+      },
+      { replace: true },
+    )
+  const chart = analyseCharts.find(([id]) => id === params.get('chart'))?.[0] ?? 'ranked'
+  const all = analyseIndicators(period).flatMap((group) => group.indicators)
+  // An indicator that is not collected at this frequency falls back to where Analyse opens.
+  const first = analyseIndicator(Number(params.get('pi')), period) ?? analyseIndicator(analyseStart, period) ?? analyseIndicator(all[0].id, period)!
+  const second = analyseIndicator(Number(params.get('with')), period) ?? analyseIndicator(all.find(({ id }) => id !== first.id)!.id, period)!
+  const since = period === 'quarterly' ? 'prior quarter' : 'prior year'
+  const box = { title: first.name, values: first.peers.values, organisationValue: first.peers.values[first.peers.organisationIndex], q1: +first.peers.q1.toPrecision(4), median: +first.peers.median.toPrecision(4), q3: +first.peers.q3.toPrecision(4), unit: first.peers.unit }
   return (
     <div className="container-fluid">
-      <PageHead title="Analyse" subTitle="Edit the performance indicators, data sections and chart type to see your data change." />
+      <PageHead title="Analyse" subTitle="Choose an indicator and a chart type to look at it in detail, or two indicators to plot against each other." />
       <div className="row dashboard">
-        <div className="analysis-body">
-          <div className="col-12">
-            <div className="chart icon-hover">
-              <div className="icons-hover-wrapper icon-hover-left">
-                <div className="icons-hover-wrapper-inner top">
-                  <i className="far fa-question-circle" />
-                  <i className="far fa-edit" />
-                </div>
+        <div className="analysis-body dx-analyse">
+          <div className="dx-analyse__controls">
+            <IndicatorSelect label={chart === 'scatter' ? 'Indicator (across)' : 'Indicator'} value={first.id} period={period} onChange={(id) => set({ pi: String(id) })} />
+            {chart === 'scatter' && <IndicatorSelect label="Compare with (up)" value={second.id} period={period} onChange={(id) => set({ with: String(id) })} />}
+            <div className="dx-field">
+              <span>Chart type</span>
+              <div className="dx-seg" role="group" aria-label="Chart type">
+                {analyseCharts.map(([id, label, Icon]) => (
+                  <button key={id} type="button" aria-pressed={chart === id} onClick={() => set({ chart: id })}>
+                    <Icon size={16} aria-hidden="true" />
+                    {label}
+                  </button>
+                ))}
               </div>
-              <StripChart key={period} data={data.analyse} />
             </div>
+          </div>
+          <div className="dx-analyse__body">
+            <div className="chart-tile dx-analyse__chart" key={`${period}-${chart}-${first.id}-${second.id}`}>
+              {chart === 'ranked' && <PeerBarChart data={first.peers} />}
+              {chart === 'box' && <StripChart data={box} />}
+              {chart === 'trend' && <TrendDetailChart data={first.trend} />}
+              {chart === 'scatter' && <ScatterChart x={first.peers} y={second.peers} />}
+            </div>
+            <aside className="dx-analyse__facts">
+              <AnalyseFacts indicator={first} since={since} axis={chart === 'scatter' ? 'Across' : undefined} />
+              {chart === 'scatter' && <AnalyseFacts indicator={second} since={since} axis="Up" />}
+            </aside>
           </div>
         </div>
       </div>
