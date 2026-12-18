@@ -46,7 +46,8 @@ export type Period = Exclude<Frequency, 'monthly'>
 
 const years = ['2023/2024', '2024/2025', '2025/2026']
 /** Quarterly figures are year to date, so each period starts in April. */
-const ytd = ['Apr-Dec 25/26', 'Apr-Mar 25/26', 'Apr-Jun 26/27', 'Apr-Sep 26/27']
+// Quarters, each year to date (Rachel, 18 December 2026). Q4 is the full year, so last year's Q4 is its annual figure.
+const ytd = ['Q3 25/26', 'Q4 25/26', 'Q1 26/27', 'Q2 26/27']
 
 // ---- Annual summary dashboard ------------------------------------------------------------
 
@@ -59,6 +60,20 @@ export type SummaryTile = {
   descriptor?: string
   direction?: 'up' | 'down'
   previous?: string
+  /** The peer group's median, formatted. Only on tiles built from the catalogue. */
+  peerMedian?: string
+  /** The theme the indicator belongs to. */
+  theme?: string
+  /** How far the value moved since the previous period, formatted without a sign. */
+  change?: string
+  /**
+   * Where the organisation sits in the peer group's range, lowest value on the left. `bands` are
+   * the widths (per cent) of the four quarters of the group and `quartiles` says which performance
+   * quartile each one is, so the best quarter is on the right when higher is better.
+   */
+  strip?: { bands: number[]; quartiles: (1 | 2 | 3 | 4)[]; median: number; marker: number; ticks: [string, string][] }
+  /** The organisation's last few periods, ending on the latest value. */
+  spark?: number[]
   quartiles?: [string, string, string, string]
 }
 
@@ -345,7 +360,12 @@ function summaryTile(kpi: Kpi, period: Period): SummaryTile {
   const beats = (bound: number) => (kpi.lowerIsBetter ? value <= bound : value >= bound)
   const rank = ((bounds.findIndex(beats) + 4) % 4) + 1
   const [best, worst] = kpi.lowerIsBetter ? ['<=', '>'] : ['>=', '<']
-  const previous = value * (kpi.id % 2 ? 0.96 : 1.03)
+  // A made-up previous value; a percentage cannot have been above 100.
+  const previous = Math.min(value * (kpi.id % 2 ? 0.96 : 1.03), kpi.kind === 'percent' ? 100 : Infinity)
+  // The peer group's range, as positions from 0 to 100 along the strip.
+  const cuts = [Math.min(...chart.values), chart.q1, chart.median, chart.q3, Math.max(...chart.values)]
+  const at = (point: number) => +(((point - cuts[0]) / (cuts[4] - cuts[0] || 1)) * 100).toFixed(2)
+  const history = trend(kpi.name, periodSeed[period] + 500 + kpi.id, (kpi.low + kpi.high) / 2, ['1', '2', '3', '4', '5', '6'], [kpi.low, kpi.high]).values
   return {
     title: kpi.name,
     icon: iconFor(kpi),
@@ -354,6 +374,17 @@ function summaryTile(kpi: Kpi, period: Period): SummaryTile {
     descriptor: descriptors[kpi.kind],
     direction: value >= previous ? 'up' : 'down',
     previous: formatKpi(kpi, previous),
+    peerMedian: formatKpi(kpi, chart.median),
+    theme: kpi.theme,
+    change: formatKpi(kpi, Math.abs(value - previous)),
+    strip: {
+      bands: cuts.slice(1).map((cut, index) => +(at(cut) - at(cuts[index])).toFixed(2)),
+      quartiles: kpi.lowerIsBetter ? [1, 2, 3, 4] : [4, 3, 2, 1],
+      median: at(chart.median),
+      marker: at(value),
+      ticks: [['Q1', formatKpi(kpi, chart.q1)], ['Median', formatKpi(kpi, chart.median)], ['Q3', formatKpi(kpi, chart.q3)]],
+    },
+    spark: [...history.slice(0, -2).map((point) => point - history[history.length - 1] + value), previous, value],
     quartiles: [...bounds.map((bound) => `${best} ${formatKpi(kpi, bound)}`), `${worst} ${formatKpi(kpi, bounds[2])}`] as [string, string, string, string],
   }
 }
@@ -364,10 +395,8 @@ const find = (start: string, theme?: string) => {
   return kpi
 }
 
-function summary(period: Period, starts: (string | [string, string])[]): [SummaryTile[], SummaryTile[]] {
-  const tiles = starts.map((start) => summaryTile(typeof start === 'string' ? find(start) : find(...start), period))
-  return [tiles.filter((_, index) => index % 2 === 0), tiles.filter((_, index) => index % 2 === 1)]
-}
+/** Every indicator collected at this frequency as a tile, in catalogue order: the same set the full report charts. */
+const summaryTiles = (period: Period) => kpis.filter((kpi) => kpi[period] && !kpi.supporting).map((kpi) => summaryTile(kpi, period))
 
 function bespoke(period: Period, categories: string[], starts: string[]): [TrendData[], TrendData[]] {
   const tiles = starts.map((start) => {
@@ -391,6 +420,27 @@ function analyse(period: Period, start: string) {
   return { ...strip(kpi.name, periodSeed[period] + 900, kpi.low, kpi.high, digits(kpi)), unit: axisUnits[kpi.kind] as string | undefined }
 }
 
+// ---- Analyse: one or two indicators in detail ----------------------------------------------
+
+/** The indicators that can be analysed for a period, by theme: the same set the summary and report show. */
+export const analyseIndicators = (period: Period) =>
+  kpiThemes
+    .map((theme) => ({ theme, indicators: kpis.filter((kpi) => kpi.theme === theme && kpi[period] && !kpi.supporting).map(({ id, name }) => ({ id, name })) }))
+    .filter((group) => group.indicators.length > 0)
+
+/** Everything Analyse draws for one indicator: its peers, its history and its headline figures. */
+export function analyseIndicator(id: number, period: Period) {
+  const kpi = kpis.find((item) => item.id === id && item[period] && !item.supporting)
+  if (!kpi) return null
+  const chart = peerChart(kpi, period)
+  const history = trend(kpi.name, periodSeed[period] + 500 + kpi.id, (kpi.low + kpi.high) / 2, period === 'quarterly' ? ytd : years, [kpi.low, kpi.high])
+  const better = kpi.lowerIsBetter ? chart.organisationIndex + 1 : chart.values.length - chart.organisationIndex
+  return { id: kpi.id, name: kpi.name, theme: kpi.theme, lowerIsBetter: kpi.lowerIsBetter, peers: chart, trend: { ...history, unit: axisUnits[kpi.kind] }, tile: summaryTile(kpi, period), position: better, of: chart.values.length }
+}
+
+/** Where Analyse opens. */
+export const analyseStart = find('Overall satisfaction (TP01)', 'TSM Perception (LCRA)').id
+
 // ---- One bundle per period ---------------------------------------------------------------
 
 export const reportingData = {
@@ -398,12 +448,8 @@ export const reportingData = {
     label: 'Quarterly',
     summaryTitle: 'Quarterly summary',
     reportTitle: 'Full quarterly report',
-    latest: 'Apr-Sep 2026 (year to date)',
-    summary: summary('quarterly', [
-      ['Overall satisfaction (TP01)', 'TSM Perception (LCRA)'], 'Proportion of non-emergency responsive repairs', 'Proportion of homes for which all required gas safety',
-      'Emergency hazards resolved within 24 hours', 'Proportion of stage one complaints responded', 'Rent collected from current and former tenants as a percentage of rent owed (excluding',
-      'Average re-let time in days (standard', 'Average working days/shifts lost to the organisation due to sickness',
-    ]),
+    latest: 'Q2 2026/27 (year to date)',
+    summary: summaryTiles('quarterly') as SummaryTile[],
     vfm: null,
     bespoke: bespoke('quarterly', ytd, [
       'Overall satisfaction (TP01)', 'Proportion of non-emergency responsive repairs', 'Emergency hazards resolved within 24 hours',
@@ -413,10 +459,10 @@ export const reportingData = {
     analyse: analyse('quarterly', 'Overall satisfaction (TP01)'),
     datasets: themeDatasets('quarterly', 'Quarterly YTD'),
     dates: [
-      { name: 'TSM Management', periods: ['Apr-Sep 2026', 'Apr-Jun 2026', 'Apr-Mar 2025/26', 'Apr-Dec 2025'] },
-      { name: 'TSM Perception', periods: ['Apr-Sep 2026', 'Apr-Jun 2026', 'Apr-Mar 2025/26', 'Apr-Dec 2025'] },
-      { name: "Awaab's Law", periods: ['Apr-Sep 2026', 'Apr-Jun 2026'] },
-      { name: 'Extra Insight', periods: ['Apr-Sep 2026', 'Apr-Jun 2026', 'Apr-Mar 2025/26', 'Apr-Dec 2025'] },
+      { name: 'TSM Management', periods: ['Q2 2026/27', 'Q1 2026/27', 'Q4 2025/26 (annual)', 'Q3 2025/26'] },
+      { name: 'TSM Perception', periods: ['Q2 2026/27', 'Q1 2026/27', 'Q4 2025/26 (annual)', 'Q3 2025/26'] },
+      { name: "Awaab's Law", periods: ['Q2 2026/27', 'Q1 2026/27'] },
+      { name: 'Extra Insight', periods: ['Q2 2026/27', 'Q1 2026/27', 'Q4 2025/26 (annual)', 'Q3 2025/26'] },
     ] as DateSection[],
   },
   annual: {
@@ -424,8 +470,8 @@ export const reportingData = {
     summaryTitle: 'Annual summary',
     reportTitle: 'Full annual report',
     latest: '2025/2026',
-    // Kept from the live site: half of these are cost measures, which the 2027 catalogue does not cover.
-    summary: annualSummary,
+    // The catalogue's themes, then the cost tiles kept from the live summary, which the 2027 catalogue does not cover.
+    summary: [...summaryTiles('annual'), ...annualSummary.flat().filter((tile) => /CPU/.test(tile.title)).map((tile) => ({ ...tile, theme: 'Costs' }))] as SummaryTile[],
     vfm: vfmSections as typeof vfmSections | null,
     bespoke: annualBespoke,
     // The catalogue's themes, then the cost charts from the live report under a heading of our own.

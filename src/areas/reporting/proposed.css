@@ -1035,3 +1035,678 @@ app-root #app-content .dx-indicators thead th:last-child {
 app-root #app-content .dx-indicators tbody tr:last-child td:first-child {
   border-bottom-left-radius: 7px;
 }
+
+/*
+ * Summary (Rachel, 18 December 2026): every indicator for the period, as a Table view and a Chart
+ * view, in the Housemark Hub's Monthly Pulse design. New markup, not CSS only. Values are written
+ * out from next-gen: the tab rail and its panel (TableRail.css), `.hm-tab`, `.hm-segmented`,
+ * `.hm-control`, `.hm-mcard`, `.hm-chip`, `.hm-pill`, `.hm-diststrip`, `.hm-delta` (inline),
+ * `.hm-nodata`, `.hm-table` and `.hm-sparkline`.
+ */
+app-root #app-content .dx-groups {
+  display: block;
+  width: 100%;
+  padding: 0 15px 32px;
+}
+
+/* The rail: views on the left, controls on the right */
+.dx-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.dx-rail__views {
+  display: flex;
+  gap: 16px;
+}
+app-root #app-content .dx-rail__views button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 24px 8px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #5a5878;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0 !important;
+}
+app-root #app-content .dx-rail__views button[aria-selected='true'] {
+  color: #291a5f;
+  border-bottom-color: #0664ff;
+}
+.dx-rail__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 8px;
+}
+.dx-rail__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #5a5878;
+}
+.dx-seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: #d9dce8;
+  border-radius: 9999px;
+}
+app-root #app-content .dx-seg button {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5a5878;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 9999px !important;
+}
+app-root #app-content .dx-seg button:hover {
+  color: #291a5f;
+}
+app-root #app-content .dx-seg button[aria-pressed='true'] {
+  color: #fff;
+  background: #0664ff;
+}
+.dx-rail__search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0 8px;
+}
+app-root #app-content .dx-rail__search svg {
+  position: absolute;
+  left: 8px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  color: #5a5878;
+  pointer-events: none;
+}
+app-root #app-content .dx-rail__search input {
+  width: 220px;
+  height: 32px;
+  padding: 0 8px 0 32px;
+  font-size: 14px;
+  color: #291a5f;
+  background: #fff;
+  border: 1px solid #5a5878;
+  border-radius: 8px;
+}
+
+/* The panel under the rail */
+.dx-railpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  background: #f9fafb;
+  border-radius: 0 0 8px 8px;
+}
+.dx-none,
+.dx-note {
+  margin: 0;
+  font-size: 12px;
+  color: #5a5878;
+}
+
+/* Groups */
+.dx-group summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.dx-group summary::-webkit-details-marker {
+  display: none;
+}
+.dx-group:not([open]) summary {
+  margin-bottom: 0;
+}
+app-root #app-content .dx-group summary > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  color: #5a5878;
+  transition: transform 150ms ease-out;
+}
+app-root #app-content .dx-group:not([open]) summary > svg {
+  transform: rotate(-90deg);
+}
+.dx-group__name {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #291a5f;
+}
+.dx-group__count {
+  font-size: 12px;
+  color: #5a5878;
+}
+.dx-group__mix {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* Quartile pill */
+.dx-q {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #5a5878;
+  white-space: nowrap;
+  background: #f4f5f9;
+  border-radius: 16px;
+}
+.dx-q[data-q='1'] {
+  color: #0f5132;
+  background: #e6f4ea;
+}
+.dx-q[data-q='2'] {
+  color: #92400e;
+  background: #fef3c7;
+}
+.dx-q[data-q='3'] {
+  color: #593f07;
+  background: #f7e09e;
+}
+.dx-q[data-q='4'] {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+/* Chart view: the Pulse metric card */
+.dx-mcard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.dx-mcard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #b7b9be;
+  border-radius: 8px;
+}
+.dx-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #291a5f;
+  background: #f7f7f8;
+  border: 1px solid #b7b9be;
+  border-radius: 9999px;
+}
+.dx-chip--theme {
+  background: #d8a0f7;
+  border-color: #c97cf4;
+}
+app-root #app-content .dx-mcard__name {
+  min-height: 2.8em;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #291a5f;
+}
+.dx-mcard__headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  color: #291a5f;
+  letter-spacing: -0.02em;
+}
+.dx-mcard__unit {
+  font-size: 18px;
+  font-weight: 500;
+  color: #5a5878;
+  letter-spacing: 0;
+}
+.dx-mcard__headline .dx-q {
+  align-self: center;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.dx-nodata {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  color: #5a5878;
+  border: 1px solid #d9dce8;
+  border-radius: 4px;
+}
+.dx-nodata p {
+  margin: 0;
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Distribution strip */
+.dx-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dx-strip__track {
+  position: relative;
+}
+.dx-strip__bar {
+  display: flex;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.dx-strip__bar i[data-q='1'] {
+  background: #e6f4ea;
+}
+.dx-strip__bar i[data-q='2'] {
+  background: #fef3c7;
+}
+.dx-strip__bar i[data-q='3'] {
+  background: #f7e09e;
+}
+.dx-strip__bar i[data-q='4'] {
+  background: #fee2e2;
+}
+.dx-strip__median {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: #5a5878;
+  transform: translateX(-50%);
+}
+.dx-strip__marker {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  background: #e30d8f;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px #fff;
+  transform: translate(-50%, -50%);
+}
+.dx-strip__ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #5a5878;
+}
+.dx-strip__ticks > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+.dx-strip__ticks > span > span {
+  color: #6c6b87;
+}
+
+/* Change since the previous period: `.hm-delta`, inline */
+.dx-change {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5a5878;
+}
+.dx-change b {
+  font-weight: 500;
+}
+.dx-change[data-tone='good'] b,
+.dx-change[data-tone='good'] svg {
+  color: #0b6f30;
+}
+.dx-change[data-tone='bad'] b,
+.dx-change[data-tone='bad'] svg {
+  color: #be123c;
+}
+app-root #app-content .dx-change svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+/* Table view: `.hm-table` */
+.dx-mtable-wrap {
+  overflow-x: auto;
+}
+.dx-mtable {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+app-root #app-content .dx-mtable th {
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  background: #000;
+}
+app-root #app-content .dx-mtable td {
+  height: 60px;
+  padding: 8px 16px;
+  color: #291a5f;
+  vertical-align: middle;
+  background: #fff;
+  border-bottom: 1px solid #d9dce8;
+}
+app-root #app-content .dx-mtable tbody tr:hover td {
+  background: #f4f5f9;
+}
+app-root #app-content .dx-mtable [data-end] {
+  text-align: right;
+  white-space: nowrap;
+}
+.dx-mtable td small {
+  display: block;
+  font-size: 12px;
+  color: #5a5878;
+}
+.dx-mtable td b {
+  font-weight: 700;
+}
+app-root #app-content .dx-spark {
+  display: block;
+  width: 120px;
+  height: 36px;
+  margin: 0;
+}
+.dx-spark polyline {
+  fill: none;
+  stroke: #e30d8f;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.dx-spark polygon {
+  fill: #e30d8f;
+  fill-opacity: 0.05;
+}
+
+/*
+ * Bespoke tiles: a chart-type button on each (the Hub's `.hm-toolbarmenu`), and the Info tile
+ * type. Rachel, 18 December 2026.
+ */
+.small-chart-tile {
+  position: relative;
+}
+/* A header row on each tile: the title (two lines at most) and the chart-type button. */
+.dx-tilehead {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 52px;
+  padding: 10px 10px 0 16px;
+  background: #fff;
+}
+app-root #app-content .dx-tilehead h3 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #291a5f;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.dx-typemenu {
+  position: relative;
+  z-index: 3;
+  flex: none;
+}
+app-root #app-content .dx-typemenu__trigger {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  height: 32px;
+  padding: 0 6px;
+  color: #291a5f;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #d9dce8;
+  border-radius: 2px !important;
+}
+app-root #app-content .dx-typemenu__trigger:hover,
+app-root #app-content .dx-typemenu__trigger[aria-expanded='true'] {
+  background: #f4f5f9;
+}
+app-root #app-content .dx-typemenu svg {
+  flex: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+.dx-typemenu__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #b7b9be;
+  border-radius: 4px;
+  box-shadow:
+    0 4px 12px -1px #291a5f1f,
+    0 1px 3px #291a5f14;
+}
+app-root #app-content .dx-typemenu__menu button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  color: #291a5f;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 2px !important;
+}
+app-root #app-content .dx-typemenu__menu button:hover {
+  background: #f4f5f9;
+}
+app-root #app-content .dx-typemenu__menu button[aria-checked='true'] {
+  font-weight: 600;
+  color: #0664ff;
+}
+.dx-infotile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 216px;
+  padding: 0 16px 16px;
+  background: #fff;
+}
+.dx-infotile__value {
+  margin-top: auto;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  color: #291a5f;
+  letter-spacing: -0.02em;
+}
+.dx-infotile__value span {
+  margin-left: 8px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #5a5878;
+  letter-spacing: 0;
+}
+.dx-infotile__line {
+  font-size: 14px;
+  color: #5a5878;
+}
+.dx-infotile__line b {
+  font-weight: 600;
+  color: #291a5f;
+}
+.dx-infotile__line:last-child {
+  margin-bottom: auto;
+}
+
+/*
+ * Analyse (Rachel, 18 December 2026): choose an indicator and a chart type, or two indicators for
+ * a scatterplot. Controls are the Hub's field (`.hm-control`) and segmented control; the facts
+ * beside the chart reuse the summary card's parts.
+ */
+app-root #app-content .dx-analyse {
+  max-width: 1200px;
+  padding: 24px 15px 32px;
+}
+.dx-analyse__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+.dx-field {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+.dx-field:last-child {
+  flex: none;
+}
+.dx-field > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #291a5f;
+}
+app-root #app-content .dx-field select {
+  width: 100%;
+  height: 40px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #291a5f;
+  text-overflow: ellipsis;
+  background: #fff;
+  border: 1px solid #5a5878;
+  border-radius: 8px;
+}
+app-root #app-content .dx-field select:focus-visible {
+  outline: 2px solid #0664ff;
+  outline-offset: 4px;
+  border-color: #0664ff;
+}
+app-root #app-content .dx-analyse .dx-seg button {
+  gap: 6px;
+  height: 32px;
+}
+app-root #app-content .dx-analyse .dx-seg svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.dx-analyse__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .dx-analyse__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+app-root #app-content .dx-analyse__chart {
+  margin: 0;
+  overflow: hidden;
+}
+.dx-analyse__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dx-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #b7b9be;
+  border-radius: 8px;
+}
+.dx-facts .dx-strip {
+  align-self: stretch;
+}
+app-root #app-content .dx-facts h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #291a5f;
+}
+.dx-facts dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  align-self: stretch;
+  margin: 0;
+  padding-top: 12px;
+  font-size: 14px;
+  border-top: 1px solid #d9dce8;
+}
+.dx-facts dt {
+  font-weight: 400;
+  color: #5a5878;
+}
+.dx-facts dd {
+  margin: 0;
+  font-weight: 600;
+  color: #291a5f;
+  text-align: right;
+}
+
+/* The page surface runs to the bottom of the window on every page, however short its content, and behind the filter row. */
+app-root .dx-main,
+app-root div.dashboard-header .header.dx-filters {
+  background: #eef7ff;
+}

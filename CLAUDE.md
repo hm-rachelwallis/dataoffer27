@@ -58,6 +58,15 @@ Design work starts from the exact match and changes it on purpose. Each change h
   `.hm-segmented`, `.hm-tab`, `.hm-card`, `.hm-kpitile`, `.hm-pill`, `.hm-table`, `.hm-control`)
   and writes its values out. The filter chips use the nav's unselected colour, #eef7ff, at her
   request. Keep further restyling CSS-only unless she asks otherwise.
+- Reporting's summary shows every indicator for the period in the Hub's Monthly Pulse design, with
+  a Table view (default) and a Chart view (`?view=chart`), and Group by Theme, Quartile or None
+  (`?group=`) (Rachel, 18 December 2026). It replaces the live eight tiles and is new markup in
+  `pages.tsx`; styles are in `proposed.css`, values written out from next-gen.
+- Reporting's quarterly periods are named Q1 to Q4, each year to date; last year's Q4 is its annual
+  figure. Each Bespoke tile has a chart-type button (Trend, Column, Box plot, Gauge, Info tile;
+  `chartTypes.ts`) and the page opens with a mix (Rachel, 18 December 2026).
+- Reporting's Analyse page lets the user choose an indicator and a chart type, or two indicators
+  for a scatterplot (`?pi=`, `?with=`, `?chart=`) (Rachel, 18 December 2026).
 - Every area: the logo links back to `/portal` (Rachel, 17 December 2026).
 
 ## The 2027 indicator catalogue
