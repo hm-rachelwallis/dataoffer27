@@ -1248,11 +1248,6 @@ app-root #app-content .dx-group:not([open]) summary > svg {
   border: 1px solid #b7b9be;
   border-radius: 8px;
 }
-.dx-mcard__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
 .dx-chip {
   display: inline-flex;
   align-items: center;

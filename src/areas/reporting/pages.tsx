@@ -235,13 +235,9 @@ function Sparkline({ points }: { points: number[] }) {
   )
 }
 
-function MetricCard({ tile, frequency, since }: { tile: SummaryTile; frequency: string; since: string }) {
+function MetricCard({ tile, since }: { tile: SummaryTile; since: string }) {
   return (
     <article className="dx-mcard">
-      <div className="dx-mcard__chips">
-        {tile.theme && <span className="dx-chip dx-chip--theme">{tile.theme}</span>}
-        <span className="dx-chip">{frequency}</span>
-      </div>
       <h3 className="dx-mcard__name">{tile.title}</h3>
       {tile.rank === null ? (
         <div className="dx-nodata">
@@ -392,7 +388,7 @@ export function SummaryPage() {
                   view === 'chart' ? (
                     <div className="dx-mcard-grid">
                       {group.tiles.map((tile) => (
-                        <MetricCard key={`${tile.theme}-${tile.title}`} tile={tile} frequency={data.label} since={since} />
+                        <MetricCard key={`${tile.theme}-${tile.title}`} tile={tile} since={since} />
                       ))}
                     </div>
                   ) : (
